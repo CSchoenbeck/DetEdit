@@ -186,6 +186,40 @@ if ~isempty(zID) && sum(zID(:,2)==0)>0
 end
 save(fNameList.ID,'zID','-append');
 
+% Use an extended 20-color ID table only when this ID file has more labels
+% than the default color table (16). Otherwise keep the default colors.
+nLabels = numel(p.mySpID);
+if ~isempty(zID)
+    nLabels = max(nLabels, max(zID(:,2)));
+end
+if nLabels > size(p.colorTab,1)
+    fprintf('ID file has %d labels: using extended ID color table.\n', nLabels)
+    p.colorTab = [191, 191,   0; ... %  1
+                  191,   0, 191; ... %  2
+                    0, 127,   0; ... %  3
+                    0, 191, 191; ... %  4
+                   20,  43, 140; ... %  5
+                  218, 179, 255; ... %  6
+                  255, 214,   0; ... %  7
+                  222, 125,   0; ... %  8
+                  255, 153, 199; ... %  9
+                  153,  51,   0; ... % 10
+                  255,  18, 166; ... % 11
+                    0, 128, 128; ... % 12 (teal, was duplicate of 3)
+                  255, 255,  18; ... % 13
+                   99, 212,  18; ... % 14
+                  102,   0, 153; ... % 15 (indigo, was white)
+                    0,   0, 255; ... % 16
+                    0,   0,   0; ... % 17
+                  170, 255, 195; ... % 18
+                  128, 128,   0; ... % 19
+                    0, 255, 255]./255; % 20
+    if nLabels > size(p.colorTab,1)
+        % more than 20 labels: pad with extra colors so DetEdit doesn't crash
+        p.colorTab = [p.colorTab; hsv(nLabels - size(p.colorTab,1))];
+    end
+end
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Calculate bout starts and ends
@@ -382,6 +416,9 @@ set(dHANDLES.hbRMSvPP,'ActionPostCallback',{@brushOff,dHANDLES.RMSvPPfig})
 dHANDLES.RMSvFreqfig = figure(53);
 set(dHANDLES.RMSvFreqfig,'name','RL rms vs. Peak freq.',...
     'KeyPressFcn',@keyAction)
+
+
+
 dHANDLES.hbRMSvFreq = brush(dHANDLES.RMSvFreqfig);
 set(dHANDLES.hbRMSvFreq,'Color',[1,1,0],'Enable','off'); % light yellow [.9290 .6940 .1250]
 set(dHANDLES.hbRMSvFreq,'ActionPostCallback',{@brushOff,dHANDLES.RMSvFreqfig})
